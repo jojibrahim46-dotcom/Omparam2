@@ -219,4 +219,14 @@ function buildReport(){
 }
 $('runReport').onclick=buildReport;
 $('excelBtn').onclick=()=>{buildReport();if(!window.XLSX)return toast('مكتبة Excel غير متاحة؛ تحقق من الإنترنت.','error');const ws=XLSX.utils.json_to_sheet(reportData.map(r=>({'التاريخ':r.date,'اسم الموظف':r.name,'الرقم الوظيفي':r.employeeNo,'الإدارة / القسم':r.department,'الحضور':r.attendance,'الانصراف':r.departure,'الحالة':r.status})));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'الحضور والانصراف');XLSX.writeFile(wb,'attendance-report.xlsx')};
-$('pdfBtn').onclick=()=>{b
+$('pdfBtn').onclick=()=>{buildReport();window.print()};
+$('backupBtn').onclick=()=>{const blob=new Blob([JSON.stringify({org:org()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='attendance-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('restoreFile').onchange=async e=>{try{const x=JSON.parse(await e.target.files[0].text());const restored=x.org;if(!restored?.employees||!restored?.logs||!restored?.settings)throw 0;const copy=structuredClone(restored);copy.id=crypto.randomUUID();copy.name=copy.name+' (مستعادة)';db.orgs.push(copy);db.active=copy.id;save();refresh();toast('تم استعادة النسخة كمساحة مؤسسة مستقلة.','success')}catch{toast('ملف النسخة الاحتياطية غير صالح.','error')}};
+$('dateFrom').value=today();$('dateTo').value=today();
+refresh();buildReport();
+let installPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installBtn').classList.remove('hidden')});
+$('installBtn').onclick=async()=>{if(installPrompt){installPrompt.prompt();installPrompt=null;$('installBtn').classList.add('hidden')}};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
