@@ -1,125 +1,222 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#090909">
-<title>بطاقة أم سلمة عبدالرحمن</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102a43">
+<meta name="description" content="نظام عام لإدارة الحضور والانصراف باستخدام QR Code">
+<link rel="manifest" href="manifest.webmanifest">
+<title>نظام الحضور والانصراف</title>
 <style>
-  :root { color-scheme: dark; --gold:#d9b66d; --gold2:#f6e3a5; --black:#090909; }
-  * { box-sizing: border-box; }
-  body {
-    margin:0; min-height:100svh; padding:24px 16px;
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px;
-    background: radial-gradient(ellipse at 50% 12%, #282116 0%, #11100e 38%, #050505 100%);
-    color:#f7f0df; font-family: Tahoma, Arial, sans-serif;
-  }
-  .business-card {
-    position:relative; isolation:isolate; overflow:hidden;
-    width:min(100%, 520px); aspect-ratio: 1.72 / 1; min-height:230px;
-    border:1px solid rgba(230,194,112,.8); border-radius:20px;
-    padding:clamp(22px, 5.5vw, 38px);
-    display:flex; flex-direction:column; justify-content:space-between;
-    background:linear-gradient(135deg,#191713 0%,#080808 45%,#211b10 100%);
-    box-shadow:0 24px 65px rgba(0,0,0,.55), inset 0 0 0 5px rgba(217,182,109,.07), inset 0 0 35px rgba(217,182,109,.06);
-  }
-  .business-card::before {
-    content:""; position:absolute; z-index:-1; width:245px; height:245px; border-radius:50%;
-    border:1px solid rgba(217,182,109,.24); top:-110px; left:-70px;
-    box-shadow:0 0 0 15px rgba(217,182,109,.035),0 0 0 32px rgba(217,182,109,.025),0 0 0 52px rgba(217,182,109,.018);
-  }
-  .business-card::after {
-    content:""; position:absolute; z-index:-1; right:0; bottom:0; width:100%; height:4px;
-    background:linear-gradient(90deg,transparent,var(--gold),var(--gold2),var(--gold),transparent);
-  }
-  .topline { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-  .monogram {
-    width:48px; height:48px; border:1px solid var(--gold); border-radius:50%;
-    display:grid; place-items:center; color:var(--gold2); font-family:Georgia,serif;
-    font-size:24px; box-shadow:0 0 20px rgba(217,182,109,.12);
-  }
-  .brand { color:var(--gold); font-size:10px; letter-spacing:3px; direction:ltr; }
-  .name { margin:14px 0 8px; font-size:clamp(23px, 5.5vw, 35px); font-weight:700; line-height:1.35; color:#fff7e4; }
-  .rule { width:70px; height:2px; background:linear-gradient(90deg,var(--gold2),transparent); margin:13px 0 18px auto; }
-  .contact { display:flex; align-items:center; gap:10px; direction:ltr; justify-content:flex-start; color:var(--gold2); font-size:clamp(14px,3.5vw,17px); letter-spacing:.4px; }
-  .phone-icon { width:30px; height:30px; display:grid; place-items:center; border:1px solid rgba(217,182,109,.55); border-radius:50%; flex-shrink:0; }
-  .footer { display:flex; justify-content:space-between; align-items:end; gap:12px; margin-top:16px; }
-  .tagline { color:#b8ad96; font-size:10px; letter-spacing:2px; }
-  .ornament { color:var(--gold); font-size:21px; }
-  .actions { width:min(100%,520px); display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  .btn {
-    min-height:52px; border-radius:12px; border:1px solid var(--gold); padding:13px 12px;
-    display:flex; justify-content:center; align-items:center; gap:9px; text-decoration:none;
-    font:600 15px Tahoma,Arial,sans-serif; cursor:pointer; transition:transform .18s,filter .18s;
-  }
-  .btn:active { transform:scale(.98); }
-  .save { color:#17120a; background:linear-gradient(135deg,var(--gold2),var(--gold)); }
-  .whatsapp { color:var(--gold2); background:rgba(10,10,10,.65); }
-  .btn svg { width:20px; height:20px; flex-shrink:0; }
-  .note { width:min(100%,520px); color:#8f8879; text-align:center; font-size:11px; line-height:1.7; margin:0; }
-  @media (max-width:360px) {
-    body { padding:16px 10px; }
-    .business-card { min-height:220px; padding:20px; border-radius:16px; }
-    .actions { grid-template-columns:1fr; }
-    .footer { margin-top:10px; }
-  }
-  @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
+:root{--navy:#102a43;--blue:#1769aa;--teal:#0f9d8a;--bg:#f3f6fa;--ink:#172b4d;--muted:#66788a;--line:#e2e8f0;--red:#c0392b;--gold:#f0b429}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#102a43,#1769aa);color:white;padding:18px max(16px,calc((100% - 1200px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand h1{font-size:22px;margin:0 0 5px}.brand p{margin:0;color:#d9eaf7;font-size:13px}
+select,input,button{font:inherit}button{border:0;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:700}
+button.primary{background:var(--blue);color:white}button.good{background:var(--teal);color:white}button.warn{background:#fff2d5;color:#805b00}button.danger{background:#fde8e7;color:#9c2f26}button.ghost{background:#eaf1f8;color:#234}
+button:disabled{opacity:.45;cursor:not-allowed}
+.shell{max-width:1200px;margin:18px auto;padding:0 14px}.topline{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.topline select{min-width:220px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.field label{font-size:13px;color:#536579;font-weight:700}
+input,select{width:100%;border:1px solid #ccd6e0;border-radius:9px;padding:11px;background:white;color:var(--ink);min-height:42px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:5px 0 12px}.tab{white-space:nowrap;background:#e5edf5;color:#28445f}.tab.active{background:var(--navy);color:white}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 5px 18px #17324d0a;margin-bottom:16px}
+.panel h2{font-size:18px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.stat{background:white;padding:16px;border-radius:14px;border:1px solid var(--line)}.stat span{color:var(--muted);font-size:13px}.stat strong{display:block;font-size:26px;margin-top:8px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.row .fit{flex:0 0 auto}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:620px}th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:right;font-size:13px}th{background:#f5f8fb;color:#42566b}
+.muted{color:var(--muted);font-size:13px}.notice{padding:12px 14px;border-radius:10px;background:#edf6ff;color:#174c78;font-size:13px;margin:10px 0}.error{background:#fff0ee;color:#a23429}.success{background:#e9f8f3;color:#08775f}
+.scannerbox{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:18px;align-items:start}
+#reader{width:100%;max-width:520px;min-height:260px;border:2px dashed #b8c9d8;border-radius:14px;overflow:hidden;background:#f7fafc}
+.result{border-radius:14px;background:#f4f8fb;padding:18px;min-height:180px}.result h3{margin:0 0 12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.hidden{display:none!important}
+.qrpreview{display:flex;gap:18px;align-items:center;flex-wrap:wrap}.qrpreview canvas,.qrpreview img{background:white;padding:8px;border:1px solid var(--line)}
+footer{text-align:center;color:#7b8b9a;padding:25px;font-size:12px}
+@media(max-width:800px){.grid,.stats{grid-template-columns:repeat(2,1fr)}.scannerbox{grid-template-columns:1fr}}
+@media(max-width:480px){.grid,.stats{grid-template-columns:1fr 1fr}.panel{padding:14px}.brand h1{font-size:19px}}
+@media print{header,.tabs,.topline,.no-print,footer{display:none!important}body{background:white}.shell{max-width:none;margin:0;padding:0}.panel{box-shadow:none;border:0}.print-title{display:block!important}}
 </style>
 </head>
 <body>
-  <main class="business-card" aria-label="بطاقة اتصال أم سلمة عبدالرحمن">
-    <div class="topline">
-      <div class="monogram" aria-hidden="true">أ</div>
-      <div class="brand">PERSONAL CONTACT</div>
-    </div>
-    <div>
-      <div class="name">أم سلمة عبدالرحمن</div>
-      <div class="rule"></div>
-      <div class="contact">
-        <span class="phone-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 3h3l2 5-2 1.5a15 15 0 0 0 4.5 4.5L16 12l5 2v3c0 1.1-.9 2-2 2C10 19 5 14 5 5c0-1.1.9-2 2-2Z"/></svg>
-        </span>
-        <span>+249 912 481 870</span>
-      </div>
-    </div>
-    <div class="footer">
-      <span class="tagline">ELEGANCE • CONNECTION</span>
-      <span class="ornament" aria-hidden="true">✦</span>
-    </div>
-  </main>
+<header>
+ <div class="brand"><h1>نظام الحضور والانصراف</h1><p>إدارة ذكية للحضور باستخدام QR Code</p></div>
+ <div class="row" style="max-width:310px"><button id="installBtn" class="warn hidden">تثبيت التطبيق</button><span id="todayLabel" class="muted" style="color:#e4eff8"></span></div>
+</header>
+<main class="shell">
+ <div class="topline no-print">
+  <div style="min-width:240px;flex:2"><label class="muted">المؤسسة الحالية</label><select id="orgSelect"></select></div>
+  <button class="primary fit" id="addOrgBtn">＋ مؤسسة جديدة</button>
+ </div>
+ <div class="tabs no-print" id="tabs">
+  <button class="tab active" data-tab="dashboard">الرئيسية</button>
+  <button class="tab" data-tab="scan">مسح QR</button>
+  <button class="tab" data-tab="employees">الموظفون</button>
+  <button class="tab" data-tab="reports">التقارير</button>
+  <button class="tab" data-tab="settings">الإعدادات</button>
+ </div>
 
-  <section class="actions" aria-label="خيارات الاتصال">
-    <button class="btn save" id="saveContact" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 8 5 5 5-5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>
-      حفظ جهة الاتصال
-    </button>
-    <a class="btn whatsapp" href="https://wa.me/249912481870" target="_blank" rel="noopener noreferrer">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.7A8.5 8.5 0 1 1 20.5 11.5Z"/><path d="M8.8 8.2c.3-.6.6-.6.9-.6h.5c.2 0 .4.1.5.4l.8 1.8c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4 0 .7.5.9 1.3 1.7 2.2 2.2.3.2.5.2.7 0l.8-.9c.2-.2.4-.2.6-.1l1.7.8c.3.1.4.3.4.5 0 .3-.2 1.1-.7 1.5-.5.5-1.2.7-1.8.6-1-.2-2.2-.7-3.5-1.9-1.4-1.3-2.2-2.8-2.4-3.8-.2-.8.1-1.6.5-2.1Z"/></svg>
-      مراسلة واتساب
-    </a>
-  </section>
-  <p class="note">بطاقة رقمية متجاوبة مع الهواتف والأجهزة اللوحية والحاسوب. اضغط «حفظ جهة الاتصال» لتنزيل ملف جهة الاتصال بصيغة VCF.</p>
+ <section id="dashboard" class="view">
+  <div class="stats">
+   <div class="stat"><span>حضور اليوم</span><strong id="sPresent">0</strong></div>
+   <div class="stat"><span>انصراف اليوم</span><strong id="sOut">0</strong></div>
+   <div class="stat"><span>الموظفون</span><strong id="sEmployees">0</strong></div>
+   <div class="stat"><span>غياب اليوم</span><strong id="sAbsent">0</strong></div>
+  </div>
+  <div class="panel"><h2>آخر الحركات المسجلة</h2><div class="tablewrap"><table><thead><tr><th>الموظف</th><th>الرقم</th><th>الإدارة / القسم</th><th>العملية</th><th>التاريخ والوقت</th></tr></thead><tbody id="recentRows"></tbody></table></div></div>
+ </section>
 
+ <section id="scan" class="view hidden">
+  <div class="panel"><h2>قراءة بطاقة الموظف</h2>
+   <div class="notice">اسم الموظف والإدارة أو القسم والرقم الوظيفي هي البيانات المطلوبة داخل QR. سيحدد النظام تلقائياً هل المسح حضور أم انصراف وفق جدول المؤسسة.</div>
+   <div class="scannerbox">
+    <div><div id="reader"></div><div class="actions no-print"><button class="good" id="startScan">تشغيل الكاميرا</button><button class="ghost" id="stopScan">إيقاف الكاميرا</button></div><div class="field" style="margin-top:14px"><label>أو أدخل محتوى QR يدوياً (للاختبار)</label><input id="manualQr" placeholder='مثال: {"name":"أحمد محمد","department":"الحسابات","employeeNo":"1001"}'></div><button class="primary" id="manualBtn">تسجيل البيانات</button></div>
+    <div class="result" id="scanResult"><h3>بانتظار مسح البطاقة</h3><p class="muted">وجّه الكاميرا نحو رمز QR واضح.</p></div>
+   </div>
+  </div>
+ </section>
+
+ <section id="employees" class="view hidden">
+  <div class="panel"><h2>إضافة موظف وإنشاء QR</h2>
+   <div class="grid">
+    <div class="field"><label>اسم الموظف</label><input id="empName" placeholder="الاسم الكامل"></div>
+    <div class="field"><label>الإدارة أو القسم</label><input id="empDept" placeholder="مثال: الشؤون الإدارية"></div>
+    <div class="field"><label>الرقم الوظيفي</label><input id="empNo" placeholder="رقم فريد"></div>
+    <div class="field" style="justify-content:end"><button class="primary" id="saveEmp">حفظ وإنشاء QR</button></div>
+   </div>
+   <div id="qrArea" class="qrpreview hidden"><div id="qrcode"></div><div><b id="qrEmpName"></b><p class="muted" id="qrEmpMeta"></p><button class="ghost" id="downloadQr">تنزيل صورة QR</button></div></div>
+  </div>
+  <div class="panel"><h2>سجل الموظفين</h2><div class="tablewrap"><table><thead><tr><th>الاسم</th><th>الرقم الوظيفي</th><th>الإدارة / القسم</th><th>إجراء</th></tr></thead><tbody id="employeeRows"></tbody></table></div></div>
+ </section>
+
+ <section id="reports" class="view hidden">
+  <div class="panel"><h2>استخراج التقارير</h2>
+   <div class="grid">
+    <div class="field"><label>من تاريخ</label><input type="date" id="dateFrom"></div>
+    <div class="field"><label>إلى تاريخ</label><input type="date" id="dateTo"></div>
+    <div class="field"><label>الموظف</label><select id="filterEmployee"><option value="">كل الموظفين</option></select></div>
+    <div class="field"><label>الإدارة / القسم</label><select id="filterDept"><option value="">كل الإدارات والأقسام</option></select></div>
+   </div>
+   <div class="actions no-print"><button class="primary" id="runReport">عرض التقرير</button><button class="good" id="excelBtn">تصدير Excel</button><button class="ghost" id="pdfBtn">طباعة / حفظ PDF</button></div>
+  </div>
+  <div class="panel"><h2 class="print-title">تقرير الحضور والانصراف</h2><p id="reportCaption" class="muted"></p><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الاسم</th><th>الرقم</th><th>الإدارة / القسم</th><th>الحضور</th><th>الانصراف</th><th>الحالة</th></tr></thead><tbody id="reportRows"></tbody></table></div></div>
+ </section>
+
+ <section id="settings" class="view hidden">
+  <div class="panel"><h2>إعدادات المؤسسة والدوام</h2>
+   <div class="grid">
+    <div class="field"><label>اسم المؤسسة</label><input id="orgName"></div>
+    <div class="field"><label>بداية فترة الحضور</label><input type="time" id="inStart"></div>
+    <div class="field"><label>نهاية فترة الحضور</label><input type="time" id="inEnd"></div>
+    <div class="field"><label>بداية فترة الانصراف</label><input type="time" id="outStart"></div>
+    <div class="field"><label>نهاية فترة الانصراف</label><input type="time" id="outEnd"></div>
+   </div>
+   <button class="primary" id="saveSettings">حفظ الإعدادات</button>
+   <div class="notice">القيم الافتراضية: الحضور 07:00–08:30، والانصراف 14:00–16:00. يمكن تغييرها لكل مؤسسة.</div>
+  </div>
+  <div class="panel"><h2>نسخ احتياطي للبيانات</h2><p class="muted">احفظ نسخة JSON من بيانات المؤسسة على جهازك، واستعدها عند الحاجة.</p><div class="actions"><button class="ghost" id="backupBtn">تنزيل نسخة احتياطية</button><label class="ghost" style="padding:10px 14px;border-radius:10px;cursor:pointer">استعادة نسخة<input id="restoreFile" type="file" accept=".json,application/json" class="hidden"></label></div></div>
+ </section>
+</main>
+<footer>نظام حضور وانصراف عام متعدد المؤسسات — نسخة تشغيل أولية</footer>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
-  document.getElementById('saveContact').addEventListener('click', function () {
-    const vcard = [
-      'BEGIN:VCARD',
-      'VERSION:3.0',
-      'FN:أم سلمة عبدالرحمن',
-      'N:عبدالرحمن;أم سلمة;;;',
-      'TEL;TYPE=CELL,VOICE:+249912481870',
-      'END:VCARD'
-    ].join('\r\n') + '\r\n';
-    const blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'ام-سلمة-عبدالرحمن.vcf';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
-</script>
-</body>
-</html>
+const KEY='attendance_pwa_multi_org_v1';
+const defaultOrg=()=>({id:crypto.randomUUID(),name:'المؤسسة التجريبية',settings:{inStart:'07:00',inEnd:'08:30',outStart:'14:00',outEnd:'16:00'},employees:[],logs:[]});
+let db=JSON.parse(localStorage.getItem(KEY)||'null')||{orgs:[defaultOrg()],active:null};
+if(!db.active) db.active=db.orgs[0].id;
+let scanner=null, lastQr=null, reportData=[];
+const $=id=>document.getElementById(id);
+const org=()=>db.orgs.find(o=>o.id===db.active)||db.orgs[0];
+const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const today=()=>new Date().toLocaleDateString('en-CA');
+const fmtTime=d=>new Date(d).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit',hour12:true});
+const fmtDate=d=>new Date(d).toLocaleDateString('en-CA');
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg,type='notice'){const box=document.createElement('div');box.className='notice '+(type==='error'?'error':type==='success'?'success':'');box.textContent=msg;document.querySelector('main').prepend(box);setTimeout(()=>box.remove(),4500)}
+function refresh(){
+ $('orgSelect').innerHTML=db.orgs.map(o=>`<option value="${o.id}">${safe(o.name)}</option>`).join('');$('orgSelect').value=org().id;
+ $('todayLabel').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+ renderDashboard();renderEmployees();fillFilters();loadSettings();
+}
+function renderDashboard(){
+ const o=org(), t=today(), logs=o.logs.filter(x=>x.date===t), present=new Set(logs.filter(x=>x.type==='حضور').map(x=>x.employeeNo)), outs=logs.filter(x=>x.type==='انصراف').length;
+ $('sPresent').textContent=present.size;$('sOut').textContent=outs;$('sEmployees').textContent=o.employees.length;$('sAbsent').textContent=Math.max(0,o.employees.length-present.size);
+ $('recentRows').innerHTML=o.logs.slice().reverse().slice(0,12).map(x=>`<tr><td>${safe(x.name)}</td><td>${safe(x.employeeNo)}</td><td>${safe(x.department)}</td><td>${x.type}</td><td>${safe(x.date)} ${safe(x.time)}</td></tr>`).join('')||'<tr><td colspan="5">لا توجد حركات مسجلة بعد.</td></tr>';
+}
+function renderEmployees(){
+ $('employeeRows').innerHTML=org().employees.map((e,i)=>`<tr><td>${safe(e.name)}</td><td>${safe(e.employeeNo)}</td><td>${safe(e.department)}</td><td><button class="danger" onclick="deleteEmp('${e.employeeNo}')">حذف</button></td></tr>`).join('')||'<tr><td colspan="4">لا يوجد موظفون.</td></tr>';
+}
+window.deleteEmp=no=>{if(confirm('هل تريد حذف الموظف؟ لن تُحذف حركاته السابقة.')){org().employees=org().employees.filter(e=>e.employeeNo!==no);save();refresh()}};
+function fillFilters(){
+ const o=org(), old=$('filterEmployee').value, oldD=$('filterDept').value;
+ $('filterEmployee').innerHTML='<option value="">كل الموظفين</option>'+o.employees.map(e=>`<option value="${safe(e.employeeNo)}">${safe(e.name)} — ${safe(e.employeeNo)}</option>`).join('');
+ $('filterEmployee').value=old;
+ const depts=[...new Set(o.employees.map(e=>e.department))];
+ $('filterDept').innerHTML='<option value="">كل الإدارات والأقسام</option>'+depts.map(d=>`<option>${safe(d)}</option>`).join('');$('filterDept').value=oldD;
+}
+function loadSettings(){const s=org().settings;$('orgName').value=org().name;$('inStart').value=s.inStart;$('inEnd').value=s.inEnd;$('outStart').value=s.outStart;$('outEnd').value=s.outEnd}
+function switchTab(tab){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!==tab));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));if(tab!=='scan')stopScanner()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+$('orgSelect').onchange=e=>{db.active=e.target.value;save();refresh()};
+$('addOrgBtn').onclick=()=>{const name=prompt('أدخل اسم المؤسسة الجديدة:');if(!name?.trim())return;const o=defaultOrg();o.name=name.trim();db.orgs.push(o);db.active=o.id;save();refresh()};
+$('saveEmp').onclick=()=>{
+ const name=$('empName').value.trim(),department=$('empDept').value.trim(),employeeNo=$('empNo').value.trim();
+ if(!name||!department||!employeeNo)return toast('أكمل الاسم والإدارة والرقم الوظيفي.','error');
+ if(org().employees.some(e=>e.employeeNo===employeeNo))return toast('الرقم الوظيفي مستخدم بالفعل في هذه المؤسسة.','error');
+ const e={name,department,employeeNo};org().employees.push(e);save();renderEmployees();fillFilters();
+ $('qrArea').classList.remove('hidden');$('qrcode').innerHTML='';
+ const payload=JSON.stringify(e);
+ if(window.QRCode)new QRCode($('qrcode'),{text:payload,width:180,height:180,correctLevel:QRCode.CorrectLevel.M});
+ $('qrEmpName').textContent=name;$('qrEmpMeta').textContent=`${department} | ${employeeNo}`;lastQr=payload;
+ $('empName').value='';$('empDept').value='';$('empNo').value='';toast('تم حفظ الموظف وإنشاء رمز QR.','success');
+};
+$('downloadQr').onclick=()=>{const img=$('qrcode').querySelector('img'),canvas=$('qrcode').querySelector('canvas');const a=document.createElement('a');a.href=img?.src||canvas?.toDataURL('image/png');a.download='employee-qr.png';a.click()};
+function parseQr(raw){
+ let d;try{d=JSON.parse(raw)}catch{return {error:'صيغة QR غير صحيحة. يجب أن يحتوي على بيانات JSON.'}}
+ const name=d.name||d.employeeName,department=d.department||d.dept,employeeNo=String(d.employeeNo||d.number||d.id||'');
+ if(!name||!department||!employeeNo)return {error:'بيانات QR ناقصة. المطلوب الاسم والإدارة أو القسم والرقم الوظيفي.'};
+ return {name:String(name),department:String(department),employeeNo};
+}
+function record(raw){
+ const data=parseQr(raw);if(data.error){showResult(data.error,'error');return}
+ const o=org(), now=new Date(), time=now.toTimeString().slice(0,5), date=fmtDate(now), s=o.settings;
+ let type='';
+ if(time>=s.inStart&&time<=s.inEnd)type='حضور';
+ else if(time>=s.outStart&&time<=s.outEnd)type='انصراف';
+ else {showResult('نعتذر، التسجيل غير متاح في هذا الوقت. أوقات الحضور '+s.inStart+'–'+s.inEnd+'، والانصراف '+s.outStart+'–'+s.outEnd+'.','error');return}
+ const exists=o.logs.some(x=>x.employeeNo===data.employeeNo&&x.date===date&&x.type===type);
+ if(exists){showResult(`تم تسجيل ${type} لهذا الموظف مسبقاً اليوم.`,'error');return}
+ // Refresh employee's department/name from QR; keep QR as the identity payload.
+ let emp=o.employees.find(e=>e.employeeNo===data.employeeNo);
+ if(emp){data.name=emp.name;data.department=emp.department}
+ o.logs.push({...data,type,date,time,stamp:now.toISOString()});save();refresh();
+ showResult(`تم تسجيل ${type} بنجاح`, 'success',data,type,time);
+}
+function showResult(message,kind,data,type,time){
+ $('scanResult').innerHTML=`<h3>${kind==='success'?'✓ تم التسجيل':'تنبيه'}</h3><div class="notice ${kind}">${safe(message)}</div>`+(data?`<p><b>الاسم:</b> ${safe(data.name)}</p><p><b>الإدارة:</b> ${safe(data.department)}</p><p><b>الرقم الوظيفي:</b> ${safe(data.employeeNo)}</p><p><b>العملية:</b> ${type} — ${safe(time)}</p>`:'');
+}
+$('manualBtn').onclick=()=>record($('manualQr').value.trim());
+async function startScanner(){
+ if(!window.Html5Qrcode)return toast('تعذر تحميل مكتبة قراءة QR. تحقق من اتصال الإنترنت.','error');
+ try{if(!scanner)scanner=new Html5Qrcode('reader');await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:240,height:240}},decoded=>{record(decoded);stopScanner()},()=>{});}
+ catch(e){toast('تعذر تشغيل الكاميرا. اسمح للمتصفح باستخدام الكاميرا وافتح الصفحة عبر HTTPS أو localhost.','error')}
+}
+async function stopScanner(){if(scanner){try{if(scanner.isScanning)await scanner.stop();}catch(e){}}}
+$('startScan').onclick=startScanner;$('stopScan').onclick=stopScanner;
+$('saveSettings').onclick=()=>{
+ const s={inStart:$('inStart').value,inEnd:$('inEnd').value,outStart:$('outStart').value,outEnd:$('outEnd').value};
+ if(!Object.values(s).every(Boolean)||s.inStart>s.inEnd||s.outStart>s.outEnd)return toast('تحقق من أوقات الدوام؛ وقت البداية يجب ألا يتجاوز وقت النهاية.','error');
+ org().name=$('orgName').value.trim()||org().name;org().settings=s;save();refresh();toast('تم حفظ إعدادات المؤسسة.','success')
+};
+function buildReport(){
+ const o=org(),from=$('dateFrom').value||'0000-01-01',to=$('dateTo').value||'9999-12-31',emp=$('filterEmployee').value,dept=$('filterDept').value;
+ const selected=o.logs.filter(x=>x.date>=from&&x.date<=to&&(!emp||x.employeeNo===emp)&&(!dept||x.department===dept));
+ const keys=[...new Set(selected.map(x=>x.date+'|'+x.employeeNo))].sort();
+ reportData=keys.map(k=>{const [date,no]=k.split('|'),xs=selected.filter(x=>x.date===date&&x.employeeNo===no),first=xs.find(x=>x.type==='حضور'),last=xs.find(x=>x.type==='انصراف'),e=xs[0];return {date,name:e.name,employeeNo:no,department:e.department,attendance:first?.time||'—',departure:last?.time||'—',status:!first?'انصراف بدون حضور':!last?'حضور دون انصراف':'مكتمل'}});
+ $('reportRows').innerHTML=reportData.map(r=>`<tr><td>${r.date}</td><td>${safe(r.name)}</td><td>${safe(r.employeeNo)}</td><td>${safe(r.department)}</td><td>${r.attendance}</td><td>${r.departure}</td><td>${r.status}</td></tr>`).join('')||'<tr><td colspan="7">لا توجد بيانات مطابقة.</td></tr>';
+ $('reportCaption').textContent=`المؤسسة: ${o.name} | الفترة: ${from} إلى ${to} | عدد السجلات: ${reportData.length}`;
+}
+$('runReport').onclick=buildReport;
+$('excelBtn').onclick=()=>{buildReport();if(!window.XLSX)return toast('مكتبة Excel غير متاحة؛ تحقق من الإنترنت.','error');const ws=XLSX.utils.json_to_sheet(reportData.map(r=>({'التاريخ':r.date,'اسم الموظف':r.name,'الرقم الوظيفي':r.employeeNo,'الإدارة / القسم':r.department,'الحضور':r.attendance,'الانصراف':r.departure,'الحالة':r.status})));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'الحضور والانصراف');XLSX.writeFile(wb,'attendance-report.xlsx')};
+$('pdfBtn').onclick=()=>{b
