@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123b70">
+<title>نظام الحضور والانصراف</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--navy:#123b70;--blue:#1769aa;--pale:#eef4fb;--green:#15965b;--red:#c83d45;--gold:#e9a923;--ink:#1d2939;--muted:#667085;--line:#d9e2ee}
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{background:linear-gradient(120deg,#102f59,#1769aa);color:white;padding:17px 20px;box-shadow:0 3px 12px #102f5928}
+.head{max-width:1150px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:22px;margin:0 0 5px}header small{opacity:.85}
+nav{max-width:1150px;margin:14px auto 0;display:flex;gap:8px;flex-wrap:wrap;padding:0 12px}
+nav button{border:1px solid #ffffff50;background:#ffffff16;color:white;border-radius:9px;padding:10px 15px;font:inherit;cursor:pointer}
+nav button.active,nav button:hover{background:white;color:var(--navy)}
+main{max-width:1150px;margin:18px auto;padding:0 12px 40px}
+.panel{display:none}.panel.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:15px;box-shadow:0 3px 12px #18385b0a}
+h2{font-size:19px;color:var(--navy);margin:0 0 15px}h3{font-size:16px;margin:0 0 12px;color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:block;font-size:13px;font-weight:bold;margin:0 0 6px;color:#344054}
+input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid #b7d5f4;border-color:var(--blue)}
+button,.btn{border:0;border-radius:8px;padding:10px 15px;background:var(--blue);color:white;font:inherit;cursor:pointer}
+button.secondary{background:#e8eef6;color:var(--navy)}button.success{background:var(--green)}button.danger{background:var(--red)}button.gold{background:#b77a05}
+button:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.note{font-size:12px;color:var(--muted);line-height:1.8}.muted{color:var(--muted)}
+.statrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.stat{padding:14px;border-radius:12px;background:var(--pale);border:1px solid var(--line)}
+.stat b{display:block;font-size:24px;color:var(--navy);margin-top:5px}
+.scanner-layout{display:grid;grid-template-columns:minmax(280px,1.1fr) minmax(260px,.9fr);gap:15px}
+#reader{width:100%;max-width:540px;margin:auto;overflow:hidden;border-radius:12px}
+.scanstate{padding:13px;border-radius:10px;background:#edf4fc;text-align:center;margin-top:12px;font-weight:bold;color:var(--navy);min-height:48px}
+.scanstate.ok{background:#e6f7ee;color:#087443}.scanstate.bad{background:#fff0f0;color:#b4232c}
+.last{min-height:210px;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:8px}
+.last .big{font-size:25px;font-weight:bold;color:var(--navy)}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:620px}
+th,td{padding:10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{background:#f0f5fa;color:var(--navy)}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
+.qrbox{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:15px;padding:14px;background:#f8fafc;border-radius:10px}
+#qrcode{background:white;padding:8px}
+.hidden{display:none!important}
+hr{border:0;border-top:1px solid var(--line);margin:17px 0}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
+@media(max-width:700px){.scanner-layout{grid-template-columns:1fr}h1{font-size:19px}nav button{flex:1 1 42%}.card{padding:14px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="head"><div><h1>نظام الحضور والانصراف</h1><small>تسجيل ومتابعة حضور الموظفين باستخدام QR Code و NFC</small></div><div id="todayText"></div></div>
+ <nav>
+  <button class="active" data-tab="attendance">الحضور والانصراف</button>
+  <button data-tab="employees">الموظفون</button>
+  <button data-tab="reports">التقارير</button>
+  <button data-tab="settings">الإعدادات</button>
+ </nav>
+</header>
+<main>
+<section id="attendance" class="panel active">
+ <div class="statrow">
+  <div class="stat">إجمالي الموظفين<b id="totalEmployees">0</b></div>
+  <div class="stat">حضور اليوم<b id="todayPresent">0</b></div>
+  <div class="stat">انصراف اليوم<b id="todayDeparted">0</b></div>
+ </div>
+ <div class="scanner-layout">
+  <div class="card">
+   <h2>مسح بطاقة الموظف</h2>
+   <div id="reader"></div>
+   <div class="actions">
+    <button id="startCamera">تشغيل الكاميرا</button>
+    <button id="stopCamera" class="secondary">إيقاف الكاميرا</button>
+    <button id="startNfc" class="gold">قراءة بطاقة NFC</button>
+   </div>
+   <div id="scanState" class="scanstate">الكاميرا جاهزة. وجّه رمز QR أمام الكاميرا.</div>
+   <p class="note">بعد كل عملية تسجيل تظهر رسالة النتيجة لمدة 5 ثوانٍ، ثم تعود الكاميرا تلقائياً للمسح. يمكن أيضاً قراءة بطاقة NFC من هاتف أندرويد متوافق.</p>
+  </div>
+  <div class="card">
+   <h2>آخر عملية تسجيل</h2>
+   <div id="lastResult" class="last muted">بانتظار مسح بطاقة موظف</div>
+   <hr>
+   <h3>إدخال رقم الموظف يدوياً</h3>
+   <div class="grid"><div><label>الرقم الوظيفي</label><input id="manualId" placeholder="أدخل الرقم الوظيفي"></div></div>
+   <div class="actions"><button id="manualScan">تسجيل</button></div>
+   <p class="note">يتم تحديد نوع الحركة تلقائياً حسب الوقت المحدد في الإعدادات: حضور صباحاً أو انصراف ظهراً.</p>
+  </div>
+ </div>
+</section>
+
+<section id="employees" class="panel">
+ <div class="card">
+  <h2>إضافة موظف / تعديل بياناته</h2>
+  <input type="hidden" id="editId">
+  <div class="grid">
+   <div><label>الرقم الوظيفي</label><input id="empId" placeholder="مثال: 1001"></div>
+   <div><label>اسم الموظف</label><input id="empName" placeholder="الاسم الكامل"></div>
+   <div><label>الإدارة</label><input id="empDept" placeholder="اسم الإدارة"></div>
+  </div>
+  <div class="actions"><button id="saveEmployee">حفظ الموظف وإنشاء QR</button><button id="clearEmployee" class="secondary">تفريغ الحقول</button></div>
+  <div id="qrArea" class="qrbox hidden"><div id="qrcode"></div><div><b id="qrName"></b><p id="qrDetails" class="note"></p><div class="actions"><button id="downloadQr" class="success">تحميل QR</button><button id="writeNfc" class="gold">كتابة البيانات على بطاقة NFC</button></div><p class="note">يمكن طباعة رمز QR أو كتابة البيانات على بطاقة NFC فارغة ومتوافقة.</p></div></div>
+ </div>
+ <div class="card">
+  <h2>قائمة الموظفين</h2>
+  <div class="grid"><div><label>بحث بالاسم أو الرقم أو الإدارة</label><input id="empSearch" placeholder="بحث..."></div></div>
+  <div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>الرقم</th><th>الاسم</th><th>الإدارة</th><th>الإجراءات</th></tr></thead><tbody id="employeeRows"></tbody></table></div>
+ </div>
+</section>
+
+<section id="reports" class="panel">
+ <div class="card">
+  <h2>تقارير الحضور والانصراف</h2>
+  <div class="grid">
+   <div><label>من تاريخ</label><input type="date" id="fromDate"></div>
+   <div><label>إلى تاريخ</label><input type="date" id="toDate"></div>
+   <div><label>الإدارة</label><select id="reportDept"><option value="">كل الإدارات</option></select></div>
+  </div>
+  <div class="actions"><button id="generateReport">عرض التقرير</button><button id="exportExcel" class="success">تصدير Excel</button><button id="exportPdf" class="danger">تصدير PDF</button></div>
+  <div class="statrow" style="margin-top:15px">
+   <div class="stat">عدد السجلات<b id="recordCount">0</b></div>
+   <div class="stat">عدد الموظفين بالتقرير<b id="reportPeople">0</b></div>
+  </div>
+  <div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الرقم</th><th>اسم الموظف</th><th>الإدارة</th><th>وقت الحضور</th><th>وقت الانصراف</th><th>الحالة</th></tr></thead><tbody id="reportRows"></tbody></table></div>
+ </div>
+ <div class="card">
+  <h2>موقف الموظفين</h2>
+  <p class="note">يعرض حالة الموظفين في تاريخ اليوم: حاضر، لم يسجل حضوراً، أو سجل حضوراً ولم يسجل انصرافاً.</p>
+  <div class="tablewrap"><table><thead><tr><th>الرقم</th><th>الاسم</th><th>الإدارة</th><th>الحالة اليوم</th></tr></thead><tbody id="statusRows"></tbody></table></div>
+ </div>
+</section>
+
+<section id="settings" class="panel">
+ <div class="card">
+  <h2>إعدادات أوقات الدوام</h2>
+  <div class="grid">
+   <div><label>بداية فترة الحضور</label><input type="time" id="attStart" value="07:00"></div>
+   <div><label>نهاية فترة الحضور</label><input type="time" id="attEnd" value="08:30"></div>
+   <div><label>بداية فترة الانصراف</label><input type="time" id="depStart" value="14:00"></div>
+   <div><label>نهاية فترة الانصراف</label><input type="time" id="depEnd" value="15:30"></div>
+  </div>
+  <div class="actions"><button id="saveSettings">حفظ الإعدادات</button></div>
+  <p class="note">الإعدادات الافتراضية: الحضور من 07:00 إلى 08:30، والانصراف من 14:00 إلى 15:30. لا يسمح النظام بتسجيل الحركة خارج الفترات المحددة.</p>
+ </div>
+ <div class="card">
+  <h2>النسخ الاحتياطي</h2>
+  <p class="note">البيانات تحفظ محلياً في المتصفح والجهاز الحالي. استخدم التصدير للاحتفاظ بنسخة احتياطية دورية.</p>
+  <div class="actions"><button id="backup" class="success">تنزيل نسخة احتياطية JSON</button><label class="btn secondary" style="display:inline-block">استيراد نسخة احتياطية<input type="file" id="restoreFile" accept=".json,application/json" class="hidden"></label></div>
+ </div>
+</section>
+</main>
+<footer>نظام الحضور والانصراف — نسخة HTML محلية</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+let employees=load('att_employees',[]), logs=load('att_logs',[]), settings=load('att_settings',{attStart:'07:00',attEnd:'08:30',depStart:'14:00',depEnd:'15:30'});
+let scanner=null, cameraRunning=false, busy=false, lastQrData=null, currentReport=[];
+const today=()=>new Date().toLocaleDateString('en-CA');
+const nowTime=()=>new Date().toTimeString().slice(0,5);
+const stamp=()=>new Date().toLocaleString('sv-SE').replace(' ','T');
+const saveAll=()=>{localStorage.setItem('att_employees',JSON.stringify(employees));localStorage.setItem('att_logs',JSON.stringify(logs));localStorage.setItem('att_settings',JSON.stringify(settings));};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function showTab(id){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));if(id==='reports'){renderStatus();generateReport()}if(id==='employees')renderEmployees();}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function inRange(t,a,b){return t>=a&&t<=b}
+function movementType(t=nowTime()){
+ if(inRange(t,settings.attStart,settings.attEnd))return 'حضور';
+ if(inRange(t,settings.depStart,settings.depEnd))return 'انصراف';
+ return null;
+}
+function setState(msg,type=''){ $('scanState').textContent=msg;$('scanState').className='scanstate '+type;}
+function showLast(emp,type,success,msg){
+ $('lastResult').innerHTML=`<div style="font-size:42px">${success?'✓':'!'}</div><div class="big">${esc(emp?.name||'غير معروف')}</div><div>${esc(type||'')}</div><div>${esc(msg)}</div><div class="note">${new Date().toLocaleString('ar')}</div>`;
+}
+function registerEmployee(id){
+ if(busy)return;busy=true;
+ const emp=employees.find(e=>String(e.id)===String(id));
+ const type=movementType(), t=nowTime(), d=today();
+ if(!emp){setState('لم يتم العثور على موظف بهذا الرقم','bad');showLast(null,'',false,'الرقم غير مسجل');}
+ else if(!type){setState('خارج أوقات الحضور والانصراف المحددة','bad');showLast(emp,'',false,'التسجيل غير متاح في هذا الوقت');}
+ else{
+  const dayLogs=logs.filter(x=>x.id===emp.id&&x.date===d);
+  const already=dayLogs.some(x=>x.type===type);
+  if(already){setState(`تم تسجيل ${type} لهذا الموظف مسبقاً اليوم`,'bad');showLast(emp,type,false,'تم تسجيل هذه الحركة مسبقاً');}
+  else{
+   logs.push({id:emp.id,name:emp.name,dept:emp.dept,type,date:d,time:t,stamp:stamp()});saveAll();
+   setState(`تم تسجيل ${type} بنجاح — ${emp.name}`,'ok');showLast(emp,type,true,'تم الحفظ بنجاح');
+  }
+ }
+ updateDashboard();
+ setTimeout(()=>{busy=false;setState('جاهز للمسح التالي');if(cameraRunning){}},5000);
+}
+function updateDashboard(){
+ $('totalEmployees').textContent=employees.length;
+ const day=logs.filter(x=>x.date===today());
+ $('todayPresent').textContent=new Set(day.filter(x=>x.type==='حضور').map(x=>x.id)).size;
+ $('todayDeparted').textContent=new Set(day.filter(x=>x.type==='انصراف').map(x=>x.id)).size;
+ renderStatus();
+}
+async function startCamera(){
+ if(!window.Html5Qrcode){setState('تعذر تحميل مكتبة قراءة QR. تحقق من اتصال الإنترنت.','bad');return}
+ try{
+  if(!scanner)scanner=new Html5Qrcode('reader');
+  if(cameraRunning)return;
+  await scanner.start({facingMode:'environment'},{fps:10,qrbox:{width:250,height:250}},decoded=>{
+   if(busy)return;
+   try{let data=JSON.parse(decoded);registerEmployee(data.id)}catch{registerEmployee(decoded.trim())}
+  },()=>{});
+  cameraRunning=true;setState('الكاميرا تعمل — وجّه QR أمامها');
+ }catch(e){setState('تعذر تشغيل الكاميرا. اسمح بصلاحية الكاميرا واستخدم HTTPS أو localhost.','bad')}
+}
+async function stopCamera(){try{if(scanner&&cameraRunning){await scanner.stop();cameraRunning=false;setState('تم إيقاف الكاميرا')}}catch(e){}}
+$('startCamera').onclick=startCamera;$('stopCamera').onclick=stopCamera;
+$('manualScan').onclick=()=>{const id=$('manualId').value.trim();if(id)registerEmployee(id);else setState('أدخل الرقم الوظيفي أولاً','bad')};
+async function startNfc(){
+ if(!('NDEFReader'in window)){setState('قراءة NFC غير مدعومة في هذا المتصفح. استخدم Android Chrome مع HTTPS.','bad');return}
+ try{
+  const reader=new NDEFReader();await reader.scan();setState('قرّب بطاقة NFC من الهاتف...');
+  reader.onreading=event=>{
+   if(busy)return;
+   let text='';
+   for(const record of event.message.records){
+    if(record.recordType==='text'){const decoder=new TextDecoder(record.encoding||'utf-8');text=decoder.decode(record.data);break}
+    if(record.recordType==='mime'&&record.mediaType==='application/json'){text=new TextDecoder().decode(record.data);break}
+   }
+   if(text){try{const obj=JSON.parse(text);registerEmployee(obj.id)}catch{registerEmployee(text.trim())}}
+   else setState('البطاقة لا تحتوي بيانات موظف مقروءة','bad');
+  };
+ }catch(e){setState('تعذرت قراءة NFC: '+(e.message||e),'bad')}
+}
+$('startNfc').onclick=startNfc;
+function clearEmp(){$('editId').value='';$('empId').value='';$('empName').value='';$('empDept').value='';$('qrArea').classList.add('hidden')}
+$('clearEmployee').onclick=clearEmp;
+$('saveEmployee').onclick=()=>{
+ const id=$('empId').value.trim(),name=$('empName').value.trim(),dept=$('empDept').value.trim(),old=$('editId').value;
+ if(!id||!name||!dept){alert('يرجى إدخال الرقم والاسم والإدارة');return}
+ if(employees.some(e=>String(e.id)===id&&String(e.id)!==old)){alert('الرقم الوظيفي مستخدم مسبقاً');return}
+ if(old){const e=employees.find(x=>String(x.id)===old);if(e){e.id=id;e.name=name;e.dept=dept}}
+ else employees.push({id,name,dept});
+ saveAll();renderEmployees();updateDashboard();makeQr({id,name,dept});$('editId').value='';$('empId').value='';$('empName').value='';$('empDept').value='';
+};
+function makeQr(emp){
+ $('qrArea').classList.remove('hidden');$('qrcode').innerHTML='';
+ lastQrData=JSON.stringify({id:String(emp.id),name:emp.name,dept:emp.dept});
+ $('qrName').textContent=emp.name;$('qrDetails').textContent=`الرقم: ${emp.id} — الإدارة: ${emp.dept}`;
+ if(window.QRCode)new QRCode($('qrcode'),{text:lastQrData,width:160,height:160,correctLevel:QRCode.CorrectLevel.M});
+}
+$('downloadQr').onclick=()=>{
+ const img=$('qrcode').querySelector('img'),canvas=$('qrcode').querySelector('canvas');
+ const url=img?.src||(canvas?canvas.toDataURL('image/png'):null);if(!url)return;
+ const a=document.createElement('a');a.href=url;a.download='employee-qr.png';a.click();
+};
+$('writeNfc').onclick=async()=>{
+ if(!lastQrData)return;
+ if(!('NDEFWriter'in window)){alert('كتابة NFC غير مدعومة. استخدم Android Chrome مع HTTPS وبطاقة قابلة للكتابة.');return}
+ try{const writer=new NDEFWriter();await writer.write({records:[{recordType:'mime',mediaType:'application/json',data:new TextEncoder().encode(lastQrData)}]});alert('تمت كتابة بيانات الموظف على بطاقة NFC بنجاح.')}
+ catch(e){alert('فشلت كتابة البطاقة: '+e.message)}
+};
+function renderEmployees(){
+ const q=($('empSearch').value||'').toLowerCase();
+ $('employeeRows').innerHTML=employees.filter(e=>[e.id,e.name,e.dept].join(' ').toLowerCase().includes(q)).map(e=>`<tr><td>${esc(e.id)}</td><td>${esc(e.name)}</td><td>${esc(e.dept)}</td><td><button class="secondary" onclick="editEmployee('${encodeURIComponent(e.id)}')">تعديل</button> <button class="danger" onclick="deleteEmployee('${encodeURIComponent(e.id)}')">حذف</button> <button onclick="showEmployeeQr('${encodeURIComponent(e.id)}')">QR</button></td></tr>`).join('')||'<tr><td colspan="4">لا يوجد موظفون</td></tr>';
+ const depts=[...new Set(employees.map(e=>e.dept))];$('reportDept').innerHTML='<option value="">كل الإدارات</option>'+depts.map(d=>`<option>${esc(d)}</option>`).join('');
+}
+window.editEmployee=key=>{const e=employees.find(x=>String(x.id)===decodeURIComponent(key));if(!e)return;$('editId').value=e.id;$('empId').value=e.id;$('empName').value=e.name;$('empDept').value=e.dept;window.scrollTo({top:0,behavior:'smooth'})};
+window.deleteEmployee=key=>{const id=decodeURIComponent(key);if(confirm('هل تريد حذف الموظف؟ ستبقى سجلاته السابقة في التقارير.')){employees=employees.filter(e=>String(e.id)!==id);saveAll();renderEmployees();updateDashboard()}};
+window.showEmployeeQr=key=>{const e=employees.find(x=>String(x.id)===decodeURIComponent(key));if(e){makeQr(e);window.scrollTo({top:0,behavior:'smooth'})}};
+$('empSearch').oninput=renderEmployees;
+function renderStatus(){
+ const d=today();
+ $('statusRows').innerHTML=employees.map(e=>{
+  const ls=logs.filter(x=>x.id===e.id&&x.date===d),a=ls.some(x=>x.type==='حضور'),o=ls.some(x=>x.type==='انصراف');
+  const s=o?'سجل الحضور والانصراف':a?'حضر ولم يسجل الانصراف':'لم يسجل الحضور';
+  return `<tr><td>${esc(e.id)}</td><td>${esc(e.name)}</td><td>${esc(e.dept)}</td><td>${s}</td></tr>`
+ }).join('')||'<tr><td colspan="4">لا يوجد موظفون</td></tr>';
+}
+function generateReport(){
+ const from=$('fromDate').value||'0000-01-01',to=$('toDate').value||'9999-12-31',dept=$('reportDept').value;
+ const grouped={};
+ logs.filter(x=>x.date>=from&&x.date<=to&&(!dept||x.dept===dept)).forEach(x=>{
+  const k=x.date+'|'+x.id;if(!grouped[k])grouped[k]={date:x.date,id:x.id,name:x.name,dept:x.dept,att:'',dep:''};
+  if(x.type==='حضور')grouped[k].att=x.time;if(x.type==='انصراف')grouped[k].dep=x.time;
+ });
+ currentReport=Object.values(grouped).sort((a,b)=>(a.date+a.id).localeCompare(b.date+b.id));
+ $('recordCount').textContent=currentReport.length;$('reportPeople').textContent=new Set(currentReport.map(x=>x.id)).size;
+ $('reportRows').innerHTML=currentReport.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.id)}</td><td>${esc(x.name)}</td><td>${esc(x.dept)}</td><td>${x.att||'—'}</td><td>${x.dep||'—'}</td><td>${x.att&&x.dep?'مكتمل':x.att?'حضور فقط':'انصراف فقط'}</td></tr>`).join('')||'<tr><td colspan="7">لا توجد سجلات في الفترة المحددة</td></tr>';
+}
+$('generateReport').onclick=generateReport;
+function exportRows(){return currentReport.map(x=>({'التاريخ':x.date,'الرقم الوظيفي':x.id,'اسم الموظف':x.name,'الإ
